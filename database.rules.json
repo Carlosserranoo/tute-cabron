@@ -33,6 +33,9 @@
             },
             "photo": {
               ".validate": "newData.isString() && newData.val().length <= 500"
+            },
+            "social": {
+              ".validate": "newData.isString() && (newData.val() === '' || (newData.val() === $uid && auth.token.firebase.sign_in_provider !== 'anonymous'))"
             }
           }
         },
@@ -188,6 +191,89 @@
         },
         "$other": {
           ".validate": false
+        }
+      }
+    },
+    "socialUsers": {
+      ".read": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous'",
+      ".indexOn": [
+        "alias"
+      ],
+      "$uid": {
+        ".write": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['alias','code']) && (!data.exists() || newData.child('code').val() === data.child('code').val())",
+        "alias": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 20"
+        },
+        "code": {
+          ".validate": "newData.isString() && newData.val().matches(/^[A-Z2-9]{8}$/) && root.child('playerCodes').child(newData.val()).val() === $uid"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "playerCodes": {
+      "$code": {
+        ".read": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous'",
+        ".write": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && !data.exists() && newData.val() === auth.uid && $code.matches(/^[A-Z2-9]{8}$/)"
+      }
+    },
+    "socialPresence": {
+      "$uid": {
+        ".read": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && (auth.uid === $uid || root.child('friendLinks').child(auth.uid).child($uid).val() === true)",
+        ".write": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['online','state'])",
+        "online": {
+          ".validate": "newData.isBoolean()"
+        },
+        "state": {
+          ".validate": "newData.val() === 'En menú' || newData.val() === 'En sala' || newData.val() === 'En partida' || newData.val() === 'Desconectado'"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "friendRequests": {
+      "$uid": {
+        ".read": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && auth.uid === $uid",
+        "$sender": {
+          ".write": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && ((auth.uid === $uid && !newData.exists()) || (auth.uid === $sender && $sender !== $uid && root.child('socialUsers').child($uid).exists() && root.child('socialUsers').child($sender).exists()))",
+          ".validate": "newData.hasChildren(['at'])",
+          "at": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "friendLinks": {
+      "$uid": {
+        ".read": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && auth.uid === $uid",
+        "$other": {
+          ".write": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && $uid !== $other && (auth.uid === $uid || auth.uid === $other) && (!newData.exists() || (newData.val() === true && ((auth.uid === $uid && root.child('friendRequests').child($uid).child($other).exists()) || (auth.uid === $other && root.child('friendRequests').child($other).child($uid).exists()))))",
+          ".validate": "newData.val() === true"
+        }
+      }
+    },
+    "friendInvites": {
+      "$uid": {
+        ".read": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && auth.uid === $uid",
+        "$sender": {
+          ".write": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && ((auth.uid === $uid && !newData.exists()) || (auth.uid === $sender && root.child('friendLinks').child($sender).child($uid).val() === true))",
+          ".validate": "newData.hasChildren(['room','at']) && root.child('rooms').child(newData.child('room').val()).child('phase').val() === 'lobby' && (root.child('rooms').child(newData.child('room').val()).child('owner').val() === $sender || root.child('rooms').child(newData.child('room').val()).child('members').child($sender).exists())",
+          "room": {
+            ".validate": "newData.isString() && newData.val().matches(/^[A-Z2-9]{8}$/)"
+          },
+          "at": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
         }
       }
     }
