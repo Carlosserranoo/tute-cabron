@@ -35,7 +35,7 @@
               ".validate": "newData.isString() && newData.val().length <= 500"
             },
             "social": {
-              ".validate": "newData.isString() && (newData.val() === '' || (newData.val() === $uid && auth.token.firebase.sign_in_provider !== 'anonymous'))"
+              ".validate": "newData.isString() && (newData.val() === '' || (newData.val() === $uid && auth.uid === $uid && auth.token.firebase.sign_in_provider !== 'anonymous'))"
             }
           }
         },
@@ -87,6 +87,9 @@
             },
             "photo": {
               ".validate": "newData.isString() && newData.val().length <= 500"
+            },
+            "social": {
+              ".validate": "newData.isString() && (newData.val() === '' || (newData.val() === $uid && auth.uid === $uid && auth.token.firebase.sign_in_provider !== 'anonymous'))"
             }
           }
         },
