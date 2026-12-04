@@ -17,19 +17,22 @@
         "members": {
           ".read": "auth != null && root.child('rooms').child($room).child('owner').val() === auth.uid",
           "$uid": {
-            ".write": "auth != null && auth.uid === $uid && (!newData.exists() || (root.child('rooms').child($room).child('phase').val() === 'lobby' && root.child('rooms').child($room).child('owner').val() !== auth.uid))",
+            ".write": "auth != null && auth.uid === $uid && (!newData.exists() || (root.child('rooms').child($room).child('owner').exists() && !root.child('rooms').child($room).child('blocked').child($uid).exists() && root.child('rooms').child($room).child('owner').val() !== auth.uid && (root.child('rooms').child($room).child('phase').val() === 'lobby' || root.child('rooms').child($room).child('views').child($uid).exists())))",
             ".validate": "newData.hasChildren(['name'])",
             "name": {
               ".validate": "newData.isString() && newData.val().length <= 20"
             },
             "$other": {
               ".validate": false
+            },
+            "ready": {
+              ".validate": "newData.isBoolean()"
             }
           }
         },
         "views": {
           "$uid": {
-            ".read": "auth != null && auth.uid === $uid && root.child('rooms').child($room).child('members').child($uid).exists()"
+            ".read": "auth != null && auth.uid === $uid"
           }
         },
         "moves": {
@@ -51,6 +54,69 @@
               "$other": {
                 ".validate": false
               }
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "spectators": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && root.child('rooms').child($room).child('owner').exists()",
+            ".validate": "newData.hasChildren(['name','ready'])",
+            "name": {
+              ".validate": "newData.isString() && newData.val().length <= 20"
+            },
+            "ready": {
+              ".validate": "newData.isBoolean()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "publicView": {
+          ".read": "auth != null && (root.child('rooms').child($room).child('spectators').child(auth.uid).exists() || root.child('rooms').child($room).child('members').child(auth.uid).exists() || root.child('rooms').child($room).child('owner').val() === auth.uid)"
+        },
+        "chat": {
+          ".read": "auth != null && (root.child('rooms').child($room).child('members').child(auth.uid).exists() || root.child('rooms').child($room).child('spectators').child(auth.uid).exists() || root.child('rooms').child($room).child('owner').val() === auth.uid)",
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && (root.child('rooms').child($room).child('members').child(auth.uid).exists() || root.child('rooms').child($room).child('spectators').child(auth.uid).exists() || root.child('rooms').child($room).child('owner').val() === auth.uid)",
+            ".validate": "newData.hasChildren(['name','text','at'])",
+            "name": {
+              ".validate": "newData.isString() && newData.val().length <= 20"
+            },
+            "text": {
+              ".validate": "newData.isString() && newData.val().length <= 160"
+            },
+            "at": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      }
+    },
+    "profiles": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "matches": {
+          "$match": {
+            ".write": "auth != null && auth.uid === $uid && auth.token.firebase.sign_in_provider !== 'anonymous' && !data.exists()",
+            ".validate": "newData.hasChildren(['at','lost','rounds','name'])",
+            "at": {
+              ".validate": "newData.isNumber()"
+            },
+            "lost": {
+              ".validate": "newData.isBoolean()"
+            },
+            "rounds": {
+              ".validate": "newData.isNumber() && newData.val() > 0"
+            },
+            "name": {
+              ".validate": "newData.isString() && newData.val().length <= 20"
             },
             "$other": {
               ".validate": false
