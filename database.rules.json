@@ -27,6 +27,12 @@
             },
             "ready": {
               ".validate": "newData.isBoolean()"
+            },
+            "online": {
+              ".validate": "newData.isBoolean()"
+            },
+            "photo": {
+              ".validate": "newData.isString() && newData.val().length <= 500"
             }
           }
         },
@@ -72,6 +78,12 @@
             },
             "$other": {
               ".validate": false
+            },
+            "online": {
+              ".validate": "newData.isBoolean()"
+            },
+            "photo": {
+              ".validate": "newData.isString() && newData.val().length <= 500"
             }
           }
         },
@@ -82,20 +94,28 @@
           ".read": "auth != null && (root.child('rooms').child($room).child('members').child(auth.uid).exists() || root.child('rooms').child($room).child('spectators').child(auth.uid).exists() || root.child('rooms').child($room).child('owner').val() === auth.uid)",
           "$uid": {
             ".write": "auth != null && auth.uid === $uid && (root.child('rooms').child($room).child('members').child(auth.uid).exists() || root.child('rooms').child($room).child('spectators').child(auth.uid).exists() || root.child('rooms').child($room).child('owner').val() === auth.uid)",
-            ".validate": "newData.hasChildren(['name','text','at'])",
-            "name": {
-              ".validate": "newData.isString() && newData.val().length <= 20"
-            },
-            "text": {
-              ".validate": "newData.isString() && newData.val().length <= 160"
-            },
-            "at": {
-              ".validate": "newData.isNumber()"
-            },
-            "$other": {
-              ".validate": false
+            "$message": {
+              ".validate": "newData.hasChildren(['name','text','at'])",
+              "name": {
+                ".validate": "newData.isString() && newData.val().length <= 20"
+              },
+              "text": {
+                ".validate": "newData.isString() && newData.val().length <= 160"
+              },
+              "at": {
+                ".validate": "newData.isNumber()"
+              },
+              "$other": {
+                ".validate": false
+              }
             }
           }
+        },
+        "hostState": {
+          ".read": "auth != null && data.parent().child('owner').val() === auth.uid"
+        },
+        "hostOnline": {
+          ".read": "auth != null"
         }
       }
     },
@@ -120,8 +140,54 @@
             },
             "$other": {
               ".validate": false
+            },
+            "bazas": {
+              ".validate": "newData.isNumber() && newData.val() >= 0"
+            },
+            "cantes20": {
+              ".validate": "newData.isNumber() && newData.val() >= 0"
+            },
+            "cantes40": {
+              ".validate": "newData.isNumber() && newData.val() >= 0"
             }
           }
+        },
+        "friends": {
+          "$friend": {
+            ".write": "auth != null && auth.uid === $uid && auth.token.firebase.sign_in_provider !== 'anonymous'",
+            ".validate": "newData.val() === true"
+          }
+        }
+      }
+    },
+    "leaderboard": {
+      ".read": "auth != null",
+      ".indexOn": [
+        "saved"
+      ],
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid && auth.token.firebase.sign_in_provider !== 'anonymous'",
+        ".validate": "newData.hasChildren(['alias','played','saved','lost','cantes','updated']) && newData.child('saved').val() + newData.child('lost').val() === newData.child('played').val()",
+        "alias": {
+          ".validate": "newData.isString() && newData.val().length <= 20"
+        },
+        "played": {
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "saved": {
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "lost": {
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "cantes": {
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "updated": {
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "$other": {
+          ".validate": false
         }
       }
     }
