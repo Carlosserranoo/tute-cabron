@@ -1,0 +1,18 @@
+{
+  "name": "Tute Cabrón",
+  "short_name": "Tute Cabrón",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#063b22",
+  "theme_color": "#103c28",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
