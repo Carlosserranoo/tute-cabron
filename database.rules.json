@@ -112,7 +112,7 @@
           }
         },
         "hostState": {
-          ".read": "auth != null && data.parent().child('owner').val() === auth.uid"
+          ".read": "auth != null && root.child('rooms').child($room).child('owner').val() === auth.uid"
         },
         "hostOnline": {
           ".read": "auth != null"
