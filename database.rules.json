@@ -1,0 +1,63 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$room": {
+        ".write": "auth != null && ((!data.exists() && newData.child('owner').val() === auth.uid) || data.child('owner').val() === auth.uid)",
+        "owner": {
+          ".read": "auth != null"
+        },
+        "phase": {
+          ".read": "auth != null"
+        },
+        "capacity": {
+          ".read": "auth != null"
+        },
+        "members": {
+          ".read": "auth != null && root.child('rooms').child($room).child('owner').val() === auth.uid",
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && (!newData.exists() || (root.child('rooms').child($room).child('phase').val() === 'lobby' && root.child('rooms').child($room).child('owner').val() !== auth.uid && (data.exists() || root.child('rooms').child($room).child('members').numChildren() < root.child('rooms').child($room).child('capacity').val() - 1)))",
+            ".validate": "newData.hasChildren(['name'])",
+            "name": {
+              ".validate": "newData.isString() && newData.val().length <= 20"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "views": {
+          "$uid": {
+            ".read": "auth != null && auth.uid === $uid && root.child('rooms').child($room).child('members').child($uid).exists()"
+          }
+        },
+        "moves": {
+          ".read": "auth != null && root.child('rooms').child($room).child('owner').val() === auth.uid",
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && root.child('rooms').child($room).child('members').child($uid).exists() && root.child('rooms').child($room).child('phase').val() === 'turn'",
+            ".validate": "newData.hasChildren(['revision','card'])",
+            "revision": {
+              ".validate": "newData.isNumber()"
+            },
+            "card": {
+              ".validate": "newData.hasChildren(['s','r'])",
+              "s": {
+                ".validate": "newData.isString() && (newData.val() === 'Oros' || newData.val() === 'Copas' || newData.val() === 'Espadas' || newData.val() === 'Bastos')"
+              },
+              "r": {
+                ".validate": "newData.isNumber()"
+              },
+              "$other": {
+                ".validate": false
+              }
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      }
+    }
+  }
+}
