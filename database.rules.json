@@ -313,6 +313,32 @@
           ".validate": false
         }
       }
+    },
+    "reports": {
+      "$uid": {
+        "$report": {
+          ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.exists()",
+          ".validate": "newData.hasChildren(['room','sender','message','text','at']) && (root.child('rooms').child(newData.child('room').val()).child('owner').val() === auth.uid || root.child('rooms').child(newData.child('room').val()).child('members').child(auth.uid).exists() || root.child('rooms').child(newData.child('room').val()).child('spectators').child(auth.uid).exists())",
+          "room": {
+            ".validate": "newData.isString() && newData.val().matches(/^[A-Z2-9]{8}$/)"
+          },
+          "sender": {
+            ".validate": "newData.isString() && newData.val().length <= 128"
+          },
+          "message": {
+            ".validate": "newData.isString() && newData.val().length <= 128"
+          },
+          "text": {
+            ".validate": "newData.isString() && newData.val().length <= 160"
+          },
+          "at": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
     }
   }
 }
