@@ -40,10 +40,10 @@
             "style": {
               ".validate": "newData.hasChildren(['theme','back'])",
               "theme": {
-                ".validate": "newData.isString() && newData.val().matches(/^(classic|blue|burgundy|dark|ocean|royal|sand)$/)"
+                ".validate": "newData.isString() && newData.val().matches(/^(classic|blue|burgundy|dark|ocean|royal|sand|forest|marble|imperial|copper|jade|obsidian|galaxy|mediterranean|sunset|manchego|dragon|aurora)$/)"
               },
               "back": {
-                ".validate": "newData.isString() && newData.val().matches(/^(classic|gold|blue|emerald|ruby)$/)"
+                ".validate": "newData.isString() && newData.val().matches(/^(classic|gold|blue|emerald|ruby|filigree|heraldic|leather|deco|minimal|azulejo|eagle|laurel|elite|cosmic|sun|wave)$/)"
               },
               "$other": {
                 ".validate": false
