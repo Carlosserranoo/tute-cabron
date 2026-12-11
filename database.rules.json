@@ -279,6 +279,40 @@
           }
         }
       }
+    },
+    "publicRooms": {
+      ".read": true,
+      ".indexOn": [
+        "updated"
+      ],
+      "$code": {
+        ".write": "auth != null && $code.matches(/^[A-Z2-9]{8}$/) && ((!newData.exists() && (data.child('owner').val() === auth.uid || root.child('rooms').child($code).child('owner').val() === auth.uid)) || (newData.child('owner').val() === auth.uid && root.child('rooms').child($code).child('owner').val() === auth.uid && root.child('rooms').child($code).child('visibility').val() === 'public' && root.child('rooms').child($code).child('phase').val() === 'lobby'))",
+        ".validate": "newData.hasChildren(['owner','title','players','capacity','seconds','limit','updated'])",
+        "owner": {
+          ".validate": "newData.val() === auth.uid"
+        },
+        "title": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40"
+        },
+        "players": {
+          ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 4"
+        },
+        "capacity": {
+          ".validate": "newData.val() === 3 || newData.val() === 4"
+        },
+        "seconds": {
+          ".validate": "newData.val() === 8 || newData.val() === 12 || newData.val() === 20 || newData.val() === 30"
+        },
+        "limit": {
+          ".validate": "newData.val() === 2 || newData.val() === 3 || newData.val() === 4 || newData.val() === 6"
+        },
+        "updated": {
+          ".validate": "newData.isNumber() && newData.val() <= now + 60000"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
     }
   }
 }
