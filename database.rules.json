@@ -36,6 +36,18 @@
             },
             "social": {
               ".validate": "newData.isString() && (newData.val() === '' || (newData.val() === $uid && auth.uid === $uid && auth.token.firebase.sign_in_provider !== 'anonymous'))"
+            },
+            "style": {
+              ".validate": "newData.hasChildren(['theme','back'])",
+              "theme": {
+                ".validate": "newData.isString() && newData.val().matches(/^(classic|blue|burgundy|dark|ocean|royal|sand)$/)"
+              },
+              "back": {
+                ".validate": "newData.isString() && newData.val().matches(/^(classic|gold|blue|emerald|ruby)$/)"
+              },
+              "$other": {
+                ".validate": false
+              }
             }
           }
         },
